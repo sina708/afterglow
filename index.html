@@ -1,16 +1,574 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-    <title>Afterglow — The light that remains.</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afterglow — The light that remains.</title>
+<meta name="description" content="Afterglow builds beautiful, permanent memorial websites that preserve the light someone left behind.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,200;1,9..144,300;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* night-into-dawn palette */
+    --night:#1a141c;
+    --dusk:#241b27;
+    --dusk-2:#2e2330;
+    --ink:#2b2118;
+    --paper:#f6ece0;
+    --paper-2:#efe2d2;
+    --paper-3:#e9d9c5;
+    --ink-soft:#5a4d40;
+    --ink-faint:#897866;
+    --cream-soft:#ece0d2;
+    --cream-faint:#bca89a;
+    --amber:#e0a04e;
+    --amber-deep:#c47f33;
+    --amber-glow:#f5c477;
+    --rose:#e7af8a;
+    --ember:#ff9d52;
+    --line:rgba(43,33,24,0.13);
+    --line-soft:rgba(43,33,24,0.07);
+    --line-night:rgba(245,196,119,0.16);
+    --display:"Fraunces", Georgia, serif;
+    --body:"Newsreader", Georgia, serif;
+    --ease:cubic-bezier(.19,1,.22,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  ::selection{background:rgba(224,160,78,0.3);color:inherit}
+  body{font-family:var(--body);background:var(--night);color:var(--paper);line-height:1.7;font-weight:300;font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 40px;position:relative;z-index:2}
+  .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;font-family:var(--body)}
+  .eyebrow::before{content:"";width:30px;height:1px;background:currentColor;opacity:.5}
+
+  /* draw-on italic accent */
+  .ul{font-style:italic;color:var(--amber);position:relative}
+
+  /* ---------- NAV ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:28px 40px;transition:padding .6s var(--ease),background .6s,box-shadow .6s}
+  nav.scrolled{padding:16px 40px;background:rgba(26,20,28,0.7);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 1px 0 var(--line-night)}
+  .brand{display:flex;align-items:center;gap:13px;font-family:var(--display);font-weight:400;font-size:1.4rem;letter-spacing:.005em;color:var(--paper)}
+  .brand .sun{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff1d6,var(--amber-glow) 42%,var(--amber-deep));box-shadow:0 0 18px 4px rgba(245,196,119,.55);animation:pulse 4.5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 18px 4px rgba(245,196,119,.55)}50%{box-shadow:0 0 26px 7px rgba(245,196,119,.85)}}
+  .nav-links{display:flex;gap:38px;align-items:center;font-size:.96rem;color:var(--cream-soft)}
+  .nav-links a{position:relative;transition:color .3s;opacity:.82}
+  .nav-links a:hover{opacity:1}
+  .nav-links a:not(.nav-cta)::after{content:"";position:absolute;left:0;bottom:-6px;height:1px;width:0;background:var(--amber);transition:width .35s var(--ease)}
+  .nav-links a:not(.nav-cta):hover::after{width:100%}
+  .nav-cta{padding:10px 24px;border:1px solid rgba(245,196,119,.4);border-radius:40px;color:var(--paper)!important;opacity:1!important;transition:all .4s}
+  .nav-cta:hover{background:var(--amber);border-color:var(--amber);color:var(--night)!important}
+  .menu-toggle{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:6px;z-index:101}
+  .menu-toggle span{width:26px;height:1.6px;background:var(--paper);display:block;transition:.4s var(--ease)}
+  .menu-toggle.open span:nth-child(1){transform:translateY(7.6px) rotate(45deg)}
+  .menu-toggle.open span:nth-child(2){opacity:0}
+  .menu-toggle.open span:nth-child(3){transform:translateY(-7.6px) rotate(-45deg)}
+  .mobile-menu{position:fixed;inset:0;background:var(--night);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .5s}
+  .mobile-menu.open{opacity:1;pointer-events:auto}
+  .mobile-menu a{font-family:var(--display);font-size:2.1rem;color:var(--paper);font-weight:300;padding:10px}
+  .mobile-menu a:hover{color:var(--amber)}
+
+  /* ---------- HERO ---------- */
+  header{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:150px 0 90px;overflow:hidden;background:var(--night)}
+  /* the horizon sun */
+  .horizon{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:160vw;height:120vh;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255,157,82,.5), rgba(224,160,78,.22) 30%, rgba(46,35,48,.05) 55%, transparent 72%)}
+  .sun-disc{position:absolute;left:50%;bottom:-180px;transform:translateX(-50%);width:520px;height:520px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(255,210,140,.55), rgba(245,196,119,.18) 45%, transparent 68%);
+    animation:rise-sun 2.4s var(--ease) forwards;opacity:0}
+  @keyframes rise-sun{from{opacity:0;transform:translateX(-50%) translateY(120px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  .embers{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .ember{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#ffd9a0,rgba(255,157,82,.15));filter:blur(.3px);opacity:0;animation:float-up linear infinite}
+  @keyframes float-up{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.85}80%{opacity:.4}100%{transform:translateY(-95vh) translateX(var(--drift));opacity:0}}
+  .hero-inner{max-width:1000px}
+  .hero-eyebrow{color:var(--rose);margin-bottom:40px;opacity:0;animation:fade-up 1s var(--ease) .2s forwards}
+  h1{font-family:var(--display);font-weight:200;font-size:clamp(3.2rem,9.5vw,8rem);line-height:.98;letter-spacing:-.025em;color:var(--paper)}
+  h1 .line{display:block;overflow:hidden}
+  h1 .line span{display:inline-block;transform:translateY(105%);opacity:0;animation:line-rise 1.1s var(--ease) forwards}
+  h1 .line:nth-child(1) span{animation-delay:.35s}
+  h1 .line:nth-child(2) span{animation-delay:.5s}
+  h1 .line:nth-child(3) span{animation-delay:.65s}
+  h1 em{font-style:italic;font-weight:200;color:var(--amber-glow)}
+  @keyframes line-rise{to{transform:translateY(0);opacity:1}}
+  @keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .hero-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-top:54px;flex-wrap:wrap;opacity:0;animation:fade-up 1.1s var(--ease) 1s forwards}
+  .hero-sub{font-size:1.28rem;color:var(--cream-soft);max-width:440px;font-weight:300}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{font-family:var(--body);font-size:1.04rem;cursor:pointer;padding:16px 36px;border-radius:46px;transition:all .4s var(--ease);display:inline-block;border:1px solid transparent;white-space:nowrap}
+  .btn-primary{background:linear-gradient(135deg,var(--amber-glow),var(--amber-deep));color:#2b1c0c;font-weight:400;box-shadow:0 12px 36px -10px rgba(224,160,78,.6);position:relative;overflow:hidden}
+  .btn-primary::after{content:"";position:absolute;top:0;left:-120%;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);transition:left .7s}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 46px -10px rgba(224,160,78,.7)}
+  .btn-primary:hover::after{left:150%}
+  .btn-ghost{border-color:rgba(245,196,119,.4);color:var(--paper)}
+  .btn-ghost:hover{background:var(--paper);color:var(--night);border-color:var(--paper);transform:translateY(-3px)}
+  .btn-dark{border-color:var(--ink);color:var(--ink)}
+  .btn-dark:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px)}
+
+  /* ---------- MARQUEE / STATS ---------- */
+  .band{background:var(--dusk);border-top:1px solid var(--line-night);border-bottom:1px solid var(--line-night);padding:54px 0;position:relative;z-index:2}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+  .stat{text-align:center;position:relative}
+  .stat:not(:last-child)::after{content:"";position:absolute;right:-15px;top:10%;height:80%;width:1px;background:var(--line-night)}
+  .stat .big{font-family:var(--display);font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:300;line-height:1;letter-spacing:-.01em;color:var(--paper);font-style:italic}
+  .stat .lbl{margin-top:12px;font-size:.92rem;color:var(--cream-faint);letter-spacing:.01em}
+
+  /* ---------- LIGHT SECTIONS (paper) ---------- */
+  .paper{background:var(--paper);color:var(--ink);position:relative}
+  .paper-grain::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)' opacity='0.035'/%3E%3C/svg%3E")}
+  section{position:relative;padding:140px 0}
+  .sec-head{max-width:720px;margin-bottom:76px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  .kicker{color:var(--amber-deep);margin-bottom:24px}
+  h2{font-family:var(--display);font-weight:300;font-size:clamp(2.3rem,5.2vw,4rem);line-height:1.05;letter-spacing:-.02em}
+  .sec-head p{margin-top:26px;color:var(--ink-soft);font-size:1.2rem;max-width:600px}
+  .sec-head.center p{margin-left:auto;margin-right:auto}
+
+  /* ---------- EDITORIAL FEATURE LIST ---------- */
+  .feature-list{border-top:1px solid var(--line)}
+  .feature{display:grid;grid-template-columns:80px 1fr 1.4fr;gap:40px;align-items:baseline;padding:42px 0;border-bottom:1px solid var(--line);transition:padding-left .5s var(--ease),background .5s;position:relative}
+  .feature::before{content:"";position:absolute;left:-40px;right:-40px;top:0;bottom:0;background:var(--paper-2);opacity:0;transition:opacity .5s;z-index:-1;border-radius:8px}
+  .feature:hover{padding-left:18px}
+  .feature:hover::before{opacity:.6}
+  .feature .fnum{font-family:var(--display);font-style:italic;font-size:1.1rem;color:var(--amber-deep)}
+  .feature .fname{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.01em}
+  .feature .fdesc{color:var(--ink-soft);font-size:1.08rem}
+  @media(max-width:760px){.feature{grid-template-columns:1fr;gap:10px;padding:30px 0}.feature:hover{padding-left:0}}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--paper-2);color:var(--ink)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .step{background:var(--paper-2);padding:48px 38px;transition:background .45s;position:relative}
+  .step:hover{background:var(--paper)}
+  .step .snum{font-family:var(--display);font-style:italic;font-size:3.6rem;font-weight:200;color:var(--amber);line-height:1;margin-bottom:24px;opacity:.85}
+  .step h3{font-family:var(--display);font-weight:400;font-size:1.45rem;margin-bottom:14px}
+  .step p{color:var(--ink-soft);font-size:1.05rem}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+
+  /* ---------- SAMPLES ---------- */
+  .samples{background:var(--paper)}
+  .samples-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:30px}
+  .sample{position:relative;border-radius:14px;overflow:hidden;background:var(--dusk);min-height:460px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .6s var(--ease),box-shadow .6s}
+  .sample:hover{transform:translateY(-10px);box-shadow:0 40px 70px -34px rgba(43,33,24,.5)}
+  .sample-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.1s var(--ease)}
+  .sample:hover .sample-bg{transform:scale(1.07)}
+  .sample-bg img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
+  .sample-bg img.loaded{opacity:1}
+  .si1{background:linear-gradient(155deg,#e8b884,#c9824a 65%,#7d4a28)}
+  .si2{background:linear-gradient(155deg,#d6a0a8,#b06d6d 65%,#5a3344)}
+  .si3{background:linear-gradient(155deg,#cdb98e,#94a07a 65%,#4a5742)}
+  .sample::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,14,16,.92) 6%,rgba(20,14,16,.4) 42%,rgba(20,14,16,.05) 75%);z-index:1}
+  .sample-content{position:relative;z-index:2;padding:34px;color:var(--paper)}
+  .sample-content .nm{font-family:var(--display);font-size:1.7rem;font-weight:400}
+  .sample-content .yr{font-style:italic;color:var(--rose);margin:4px 0 16px;font-size:1rem}
+  .sample-content p{color:var(--cream-soft);font-size:1rem;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s var(--ease),opacity .5s,margin .5s}
+  .sample:hover .sample-content p{max-height:140px;opacity:1;margin-bottom:16px}
+  .sample-content .view{font-style:italic;color:var(--amber-glow);font-size:1rem;display:inline-flex;align-items:center;gap:8px;transition:gap .3s}
+  .sample:hover .view{gap:14px}
+
+  /* ---------- DIFFERENCE (pull quote) ---------- */
+  .difference{background:var(--night);color:var(--paper);text-align:center;overflow:hidden}
+  .difference .horizon{height:90vh;opacity:.7}
+  .difference .kicker{color:var(--rose)}
+  .diff-quote{font-family:var(--display);font-weight:200;font-size:clamp(1.9rem,4.6vw,3.4rem);line-height:1.28;max-width:960px;margin:0 auto;letter-spacing:-.015em}
+  .diff-quote em{color:var(--amber-glow);font-style:italic}
+
+  /* ---------- LEGACY ---------- */
+  .legacy{background:var(--paper-2);color:var(--ink);overflow:hidden}
+  .legacy-inner{display:grid;grid-template-columns:1.05fr 1fr;gap:84px;align-items:center}
+  .legacy-art{aspect-ratio:1/1;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 56%, #fbe6ba, #e0a04e 42%, #8a9a68 84%);box-shadow:0 40px 90px -36px rgba(196,127,51,.65)}
+  .legacy-art::before{content:"";position:absolute;inset:18px;border:1px solid rgba(255,255,255,.5);border-radius:50%}
+  .legacy-art::after{content:"";position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 70px 6px rgba(245,196,119,.45);animation:pulse 7s ease-in-out infinite}
+  .legacy-art .leaf{font-family:var(--display);font-style:italic;font-weight:300;color:#3a2d1c;font-size:1.5rem;text-align:center;line-height:1.5;padding:0 46px;position:relative;z-index:2}
+  .legacy ul{list-style:none;margin-top:32px}
+  .legacy li{padding:20px 0;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:flex-start}
+  .legacy li:last-child{border-bottom:none}
+  .legacy li b{font-family:var(--display);font-weight:400;color:var(--amber-deep);font-style:italic;font-size:1.15rem}
+  .legacy li .lx{flex-shrink:0;font-family:var(--display);font-style:italic;color:var(--amber);font-size:1.1rem;padding-top:2px}
+
+  /* ---------- PRICING ---------- */
+  .pricing{background:var(--paper)}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px;align-items:stretch}
+  .tier{border:1px solid var(--line);border-radius:16px;padding:46px 38px;background:var(--paper);display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s,border-color .5s;position:relative}
+  .tier:hover{transform:translateY(-8px);box-shadow:0 34px 60px -30px rgba(43,33,24,.35)}
+  .tier.anchor{background:linear-gradient(170deg,var(--night),var(--dusk-2));color:var(--paper);border-color:transparent;box-shadow:0 30px 60px -26px rgba(43,33,24,.6)}
+  .tier.anchor .tdesc,.tier.anchor li{color:var(--cream-soft)}
+  .tier.anchor li{border-color:var(--line-night)}
+  .tier .flag{position:absolute;top:-14px;left:38px;background:linear-gradient(135deg,var(--amber-glow),var(--amber-deep));color:#2b1c0c;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;padding:6px 16px;border-radius:30px;box-shadow:0 8px 20px -6px rgba(196,127,51,.7);font-weight:400}
+  .tier .tname{font-family:var(--display);font-size:1.7rem;font-weight:400;margin-bottom:4px}
+  .tier .tdesc{font-style:italic;color:var(--ink-faint);font-size:.98rem;margin-bottom:22px}
+  .tier .price{font-family:var(--display);font-size:3rem;font-weight:200;letter-spacing:-.02em;line-height:1}
+  .tier .price small{font-size:1rem;font-style:italic;opacity:.6;font-weight:300}
+  .tier .price .per{display:block;font-size:.88rem;font-style:italic;opacity:.6;margin-top:6px}
+  .tier ul{list-style:none;margin:30px 0 34px;flex:1}
+  .tier li{padding:11px 0;border-bottom:1px solid var(--line-soft);color:var(--ink-soft);font-size:.99rem;display:flex;gap:13px;align-items:flex-start}
+  .tier li:last-child{border-bottom:none}
+  .tier li::before{content:"✦";flex-shrink:0;color:var(--amber);font-size:.8rem;margin-top:5px}
+  .tier .btn{text-align:center;width:100%}
+  .tier-note{text-align:center;margin-top:46px;color:var(--ink-faint);font-style:italic;font-size:1.05rem}
+  .tier-note strong{color:var(--ink-soft);font-style:normal;font-weight:400}
+
+  /* ---------- PARTNERS ---------- */
+  .partners{background:var(--night);color:var(--paper);overflow:hidden}
+  .partners::before{content:"";position:absolute;top:50%;right:-12%;transform:translateY(-50%);width:55vw;height:55vw;background:radial-gradient(circle,rgba(255,157,82,.16),transparent 60%);pointer-events:none}
+  .partners-inner{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center}
+  .partners .kicker{color:var(--rose)}
+  .partners p.lead{color:var(--cream-soft);margin-top:24px;font-size:1.18rem;max-width:480px}
+  .partner-points{margin-top:36px;display:flex;flex-direction:column;gap:22px}
+  .partner-point{display:flex;gap:18px;align-items:flex-start}
+  .partner-point .pdot{flex-shrink:0;width:38px;height:38px;border-radius:50%;border:1px solid rgba(245,196,119,.45);display:flex;align-items:center;justify-content:center;color:var(--amber-glow);font-family:var(--display);font-style:italic;font-size:1rem}
+  .partner-point b{font-family:var(--display);font-weight:400;color:var(--paper);font-style:italic;display:block;margin-bottom:3px;font-size:1.12rem}
+  .partner-point span{color:var(--cream-faint);font-size:1rem}
+  .partner-card{background:rgba(245,196,119,.05);border:1px solid var(--line-night);border-radius:18px;padding:48px 40px;text-align:center;backdrop-filter:blur(4px)}
+  .partner-card .pc-lbl{font-style:italic;color:var(--rose);margin-bottom:10px}
+  .partner-card .pc-price{font-family:var(--display);font-size:3.6rem;font-weight:200;color:var(--paper);letter-spacing:-.02em;line-height:1}
+  .partner-card .pc-price small{font-size:1.05rem;font-style:italic;color:var(--cream-faint)}
+  .partner-card .pc-sub{color:var(--cream-faint);font-size:.99rem;margin:20px 0 30px;line-height:1.65}
+  .partner-card .btn{width:100%;text-align:center}
+
+  /* ---------- CONTACT ---------- */
+  .contact{background:var(--dusk);color:var(--paper);overflow:hidden}
+  .contact::before{content:"";position:absolute;bottom:-40%;left:50%;transform:translateX(-50%);width:120vw;height:100vh;background:radial-gradient(ellipse 50% 50% at 50% 100%,rgba(255,157,82,.2),transparent 60%);pointer-events:none}
+  .contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+  .contact .kicker{color:var(--rose)}
+  .contact-lead{color:var(--cream-soft);font-size:1.2rem;margin-top:26px}
+  .contact-meta{margin-top:42px}
+  .contact-meta a{display:block;font-family:var(--display);font-size:1.4rem;color:var(--amber-glow);margin-bottom:10px;font-style:italic}
+  .contact-meta span{color:var(--cream-faint);font-size:.98rem}
+  form{display:flex;flex-direction:column;gap:20px}
+  .field label{display:block;font-size:.84rem;color:var(--cream-faint);margin-bottom:9px;letter-spacing:.08em;text-transform:uppercase}
+  .field input,.field select,.field textarea{width:100%;padding:15px 0;background:transparent;border:none;border-bottom:1px solid var(--line-night);color:var(--paper);font-family:var(--body);font-size:1.08rem;transition:border-color .35s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--amber)}
+  .field input::placeholder,.field textarea::placeholder{color:#7a6a5b}
+  .field select{cursor:pointer}
+  .field select option{background:var(--dusk);color:var(--paper)}
+  form .btn-primary{margin-top:14px;align-self:flex-start}
+  .form-note{font-size:.86rem;color:#8a7a6b;font-style:italic;margin-top:2px}
+  .form-success{display:none;background:rgba(245,196,119,.1);border:1px solid var(--line-night);border-radius:14px;padding:34px;text-align:center;color:var(--paper);font-style:italic;line-height:1.7;font-size:1.15rem;font-family:var(--display);font-weight:300}
+  .form-success .fdot{width:16px;height:16px;border-radius:50%;margin:0 auto 18px;background:radial-gradient(circle at 38% 32%,#fff1d6,var(--amber-glow) 42%,var(--amber-deep));box-shadow:0 0 22px 5px rgba(245,196,119,.7)}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--night);color:var(--cream-faint);padding:70px 0 46px;text-align:center;border-top:1px solid var(--line-night)}
+  footer .brand{justify-content:center;margin-bottom:20px}
+  footer .tag{font-family:var(--display);font-style:italic;font-size:1.3rem;color:var(--rose);margin-bottom:30px;font-weight:300}
+  footer .fnav{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;font-size:.95rem;margin-bottom:30px}
+  footer .fnav a{opacity:.7;transition:opacity .3s}
+  footer .fnav a:hover{opacity:1;color:var(--paper)}
+  footer .fine{font-size:.82rem;color:#5e5249}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal[data-delay="1"]{transition-delay:.1s}.reveal[data-delay="2"]{transition-delay:.2s}.reveal[data-delay="3"]{transition-delay:.3s}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}h1 .line span{transform:none;opacity:1}}
+
+  @media(max-width:860px){
+    .nav-links{display:none}.menu-toggle{display:flex}
+    .legacy-inner,.contact-inner,.partners-inner{grid-template-columns:1fr;gap:50px}
+    .legacy-art{max-width:320px;margin:0 auto}
+    .stat-row{grid-template-columns:repeat(2,1fr);gap:44px 30px}
+    .stat:not(:last-child)::after{display:none}
+    section{padding:96px 0}.wrap{padding:0 26px}nav{padding:20px 26px}
+    .hero-foot{flex-direction:column;align-items:flex-start;gap:32px}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#top" class="brand"><span class="sun"></span>Afterglow</a>
+  <div class="nav-links">
+    <a href="#included">What's included</a>
+    <a href="#samples">Tributes</a>
+    <a href="#legacy">Legacy giving</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact" class="nav-cta">Begin a tribute</a>
+  </div>
+  <button class="menu-toggle" id="menuToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#included">What's included</a>
+  <a href="#samples">Tributes</a>
+  <a href="#legacy">Legacy giving</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#contact">Begin a tribute</a>
+</div>
+
+<header id="top">
+  <div class="horizon"></div>
+  <div class="sun-disc"></div>
+  <div class="embers" id="embers"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow hero-eyebrow">Permanent online memorials</span>
+    <h1>
+      <span class="line"><span>The light a</span></span>
+      <span class="line"><span>person leaves</span></span>
+      <span class="line"><span>doesn't <em>fade.</em></span></span>
+    </h1>
+    <div class="hero-foot">
+      <p class="hero-sub">Afterglow builds beautiful, lasting memorial websites — a gathering place for their story, their photographs, and the people who loved them.</p>
+      <div class="hero-actions">
+        <a href="#samples" class="btn btn-primary">See sample tributes</a>
+        <a href="#pricing" class="btn btn-ghost">View pricing</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STAT BAND -->
+<div class="band">
+  <div class="wrap">
+    <div class="stat-row reveal">
+      <div class="stat"><div class="big">Forever</div><div class="lbl">hosting that never goes dark</div></div>
+      <div class="stat"><div class="big">48 hours</div><div class="lbl">rush tributes when time is short</div></div>
+      <div class="stat"><div class="big">A forest</div><div class="lbl">trees planted in their name</div></div>
+      <div class="stat"><div class="big">One place</div><div class="lbl">a whole life, gently held</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT'S INCLUDED -->
+<section class="paper paper-grain" id="included">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow kicker">Everything in one quiet place</span>
+      <h2>A memorial that holds <span class="ul">a whole life.</span></h2>
+      <p>Each Afterglow site brings together the pieces that matter most — written, gathered, and kept safe for the people who return to remember.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature reveal"><div class="fnum">01</div><div class="fname">Life story</div><div class="fdesc">A written narrative that captures who they were — their character, their chapters, the moments that made them themselves.</div></div>
+      <div class="feature reveal"><div class="fnum">02</div><div class="fname">Photo gallery</div><div class="fdesc">A curated collection of images from across a lifetime, arranged with care so every photograph has room to breathe.</div></div>
+      <div class="feature reveal"><div class="fnum">03</div><div class="fname">Tributes</div><div class="fdesc">A place for family and friends to leave messages and memories — the small stories that keep someone close.</div></div>
+      <div class="feature reveal"><div class="fnum">04</div><div class="fname">Legacy giving</div><div class="fdesc">Plant trees or give to a meaningful charity in their name, woven directly into the page — purpose that continues onward.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how paper-grain">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow kicker">Gentle, and unhurried</span>
+      <h2>How a tribute comes to life.</h2>
+      <p>We carry the work, so you can focus on remembering. Most families have a finished memorial within a few days.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal" data-delay="1"><div class="snum">i</div><h3>Share what you have</h3><p>Send us a few photos and whatever you'd like said. A name and a feeling is enough to begin — we'll guide the rest.</p></div>
+      <div class="step reveal" data-delay="2"><div class="snum">ii</div><h3>We craft the page</h3><p>We shape the story, arrange the gallery, and set up legacy giving — then share a private preview for your blessing.</p></div>
+      <div class="step reveal" data-delay="3"><div class="snum">iii</div><h3>It lives on, safely</h3><p>Your tribute goes live on its own web address, hosted to last, ready to share with everyone who loved them.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLES -->
+<section class="samples paper-grain" id="samples">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow kicker">Real tributes we've crafted</span>
+      <h2>Three lives, remembered.</h2>
+      <p>Sample memorials built to show the warmth, depth, and quiet beauty of an Afterglow tribute.</p>
+    </div>
+    <div class="samples-grid reveal">
+      <div class="sample">
+        <div class="sample-bg si1"><img data-src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=900&q=80" alt="Golden meadow at dusk"></div>
+        <div class="sample-content"><div class="nm">Eleanor Hart</div><div class="yr">1941 — 2023</div><p>A teacher and gardener whose story unfolds through five decades of photographs and the voices of former students.</p><span class="view">View tribute →</span></div>
+      </div>
+      <div class="sample">
+        <div class="sample-bg si2"><img data-src="https://images.unsplash.com/photo-1470115636492-6d2b56f9146d?w=900&q=80" alt="Warm sunset over hills"></div>
+        <div class="sample-content"><div class="nm">James Okafor</div><div class="yr">1958 — 2024</div><p>A father and jazz musician, remembered with recordings, a living tribute wall, and trees planted in his name.</p><span class="view">View tribute →</span></div>
+      </div>
+      <div class="sample">
+        <div class="sample-bg si3"><img data-src="https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=900&q=80" alt="Sunlight through trees"></div>
+        <div class="sample-content"><div class="nm">Mei Lin Chen</div><div class="yr">1949 — 2023</div><p>A grandmother and home cook whose recipes, letters, and garden live on across a gallery the family keeps adding to.</p><span class="view">View tribute →</span></div>
+      </div>
+    </div>
+    <p class="tier-note reveal">Sample tributes shown for demonstration. Your loved one's memorial is built privately, just for your family.</p>
+  </div>
+</section>
+
+<!-- DIFFERENCE -->
+<section class="difference">
+  <div class="horizon"></div>
+  <div class="wrap">
+    <span class="eyebrow kicker" style="margin-bottom:34px">What makes Afterglow different</span>
+    <p class="diff-quote reveal">Most memorial sites simply store a page. Afterglow lets a life keep <em>giving</em> — trees planted, causes supported, a tribute that grows alongside the people who remember.</p>
+  </div>
+</section>
+
+<!-- LEGACY -->
+<section class="legacy paper-grain" id="legacy">
+  <div class="wrap legacy-inner">
+    <div>
+      <span class="eyebrow kicker reveal">Legacy giving, built in</span>
+      <h2 class="reveal">A life that keeps <span class="ul">giving light.</span></h2>
+      <p class="reveal" style="color:var(--ink-soft);font-size:1.18rem;margin-top:24px">No other memorial does this. With every Afterglow tribute, families can turn remembrance into something living and lasting.</p>
+      <ul class="reveal">
+        <li><span class="lx">✦</span><span><b>Plant trees</b> — through partners like One Tree Planted, a forest grows in their name.</span></li>
+        <li><span class="lx">✦</span><span><b>Give to a cause</b> — direct memorial donations to a charity that mattered to them.</span></li>
+        <li><span class="lx">✦</span><span><b>A record kept</b> — every gift and contribution is gathered onto the page for the family to see.</span></li>
+      </ul>
+    </div>
+    <div class="legacy-art reveal"><div class="leaf">"The light<br>that remains."</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing paper-grain" id="pricing">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow kicker">Honest, one-time pricing</span>
+      <h2>Choose how you'd like <span class="ul">to remember.</span></h2>
+      <p>Every tier is crafted with the same care. Choose the one that fits the story you want to tell.</p>
+    </div>
+    <div class="tiers reveal">
+      <div class="tier">
+        <div class="tname">Ember</div><div class="tdesc">A warm, complete tribute</div>
+        <div class="price">$79 <small>once</small></div>
+        <ul><li>Full written life story</li><li>Up to 30 photographs</li><li>Tributes &amp; memories wall</li><li>Legacy giving link</li><li>1 year of hosting included</li></ul>
+        <a href="#contact" class="btn btn-dark">Begin with Ember</a>
+      </div>
+      <div class="tier anchor">
+        <span class="flag">Most chosen</span>
+        <div class="tname">Glow</div><div class="tdesc">Everything, beautifully</div>
+        <div class="price">$149 <small>once</small></div>
+        <ul><li>Everything in Ember</li><li>Unlimited photo gallery</li><li>Video embeds</li><li>Custom domain name</li><li>3 years of hosting</li><li>Printable memorial PDF</li></ul>
+        <a href="#contact" class="btn btn-primary">Begin with Glow</a>
+      </div>
+      <div class="tier">
+        <div class="tname">Eternal</div><div class="tdesc">For always</div>
+        <div class="price">$249 <span class="per">+ $29 / year</span></div>
+        <ul><li>Everything in Glow</li><li>Lifetime hosting</li><li>Private family access</li><li>Annual memory prompts</li><li>Priority care &amp; support</li></ul>
+        <a href="#contact" class="btn btn-dark">Begin with Eternal</a>
+      </div>
+    </div>
+    <p class="tier-note reveal">Need it sooner? <strong>Rush service — $229</strong> for a complete tribute within 48 hours.</p>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners" id="partners">
+  <div class="wrap partners-inner">
+    <div>
+      <span class="eyebrow kicker reveal">For funeral homes, hospices &amp; cemeteries</span>
+      <h2 class="reveal">Offer families something <em style="font-style:italic;color:var(--amber-glow)">truly lasting.</em></h2>
+      <p class="lead reveal">Refer the families in your care, or offer Afterglow under your own brand. A warmer keepsake for them — a new, recurring revenue line for you.</p>
+      <div class="partner-points reveal" data-delay="1">
+        <div class="partner-point"><span class="pdot">i</span><div><b>Referral partnership</b><span>Send families our way and earn on every tribute — no setup, no cost to you.</span></div></div>
+        <div class="partner-point"><span class="pdot">ii</span><div><b>White-label portal</b><span>Your name, your branding, your colours. We build and host quietly behind the scenes.</span></div></div>
+        <div class="partner-point"><span class="pdot">iii</span><div><b>We start you free</b><span>Your first two memorials are on us, so you can offer them with total confidence.</span></div></div>
+      </div>
+    </div>
+    <div class="partner-card reveal" data-delay="2">
+      <div class="pc-lbl">White-label partnership</div>
+      <div class="pc-price">$199<small> / month</small></div>
+      <p class="pc-sub">A fully branded memorial portal with site credits included — recurring, predictable, and entirely yours.</p>
+      <a href="#contact" class="btn btn-primary">Talk to us about partnering</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="wrap contact-inner">
+    <div>
+      <span class="eyebrow kicker">Begin a tribute</span>
+      <h2 style="color:var(--paper)">Let's create something lasting, together.</h2>
+      <p class="contact-lead">Tell us a little about your loved one. There's no rush, and no obligation — we'll reach out gently to talk through the next steps whenever you're ready.</p>
+      <div class="contact-meta">
+        <a href="mailto:hello@afterglow.ca">hello@afterglow.ca</a>
+        <span>Based in Toronto • Serving families across Canada</span>
+      </div>
+    </div>
+    <div>
+      <form id="orderForm" novalidate>
+        <div class="field"><label for="yourName">Your name</label><input type="text" id="yourName" name="yourName" placeholder="Your full name" required></div>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="you@example.com" required></div>
+        <div class="field"><label for="lovedOne">Your loved one's name (optional)</label><input type="text" id="lovedOne" name="lovedOne" placeholder="Whom we'll be remembering"></div>
+        <div class="field"><label for="tier">Which tribute feels right?</label>
+          <select id="tier" name="tier">
+            <option value="">I'm not sure yet — help me choose</option>
+            <option>Ember — $79</option>
+            <option>Glow — $149</option>
+            <option>Eternal — $249 + $29/yr</option>
+            <option>Rush service — 48 hours, $229</option>
+            <option>Funeral home / white-label partnership</option>
+          </select>
+        </div>
+        <div class="field"><label for="message">Anything you'd like us to know (optional)</label><textarea id="message" name="message" rows="2" placeholder="A few words about them, or any questions you have."></textarea></div>
+        <button type="submit" class="btn btn-primary">Send with care</button>
+        <p class="form-note">We read every message personally and reply within one business day.</p>
+      </form>
+      <div class="form-success" id="formSuccess"><div class="fdot"></div>Thank you for trusting us with this. We've received your message and will reach out gently, very soon.<br><span style="font-size:.95rem;color:var(--cream-faint)">— The Afterglow team</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="sun"></span>Afterglow</div>
+    <p class="tag">The light that remains.</p>
+    <div class="fnav">
+      <a href="#included">What's included</a><a href="#samples">Tributes</a><a href="#legacy">Legacy giving</a><a href="#partners">Partners</a><a href="#pricing">Pricing</a><a href="#contact">Begin a tribute</a>
+    </div>
+    <p class="fine">© 2026 Afterglow. Memorial websites made with care in Toronto, Canada.</p>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 40); }, {passive:true});
+
+  const toggle = document.getElementById('menuToggle');
+  const menu = document.getElementById('mobileMenu');
+  toggle.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open'); toggle.classList.remove('open'); document.body.style.overflow = '';
+  }));
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const embers = document.getElementById('embers');
+  if(embers){
+    for(let i=0;i<22;i++){
+      const e = document.createElement('div'); e.className='ember';
+      const s = 2 + Math.random()*4;
+      e.style.left = Math.random()*100 + '%';
+      e.style.width = e.style.height = s + 'px';
+      e.style.setProperty('--drift', (Math.random()*90 - 45) + 'px');
+      e.style.animationDuration = (10 + Math.random()*11) + 's';
+      e.style.animationDelay = (Math.random()*12) + 's';
+      embers.appendChild(e);
+    }
+  }
+
+  document.querySelectorAll('.sample-bg img').forEach(img => {
+    const real = img.getAttribute('data-src'); if(!real) return;
+    const loader = new Image();
+    loader.onload = () => { img.src = real; img.classList.add('loaded'); };
+    loader.src = real;
+  });
+
+  const form = document.getElementById('orderForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('yourName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if(!name || !email){ alert('Please add your name and email so we can reach you.'); return; }
+    form.style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  });
+</script>
+</body>
 </html>
